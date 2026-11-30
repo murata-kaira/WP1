@@ -4,6 +4,7 @@
 #include "Enemy.h"
 #include "KamataEngine.h"
 #include "MapChipField.h"
+#include "MovingFloor.h"
 #include "Player.h"
 #include "Skydome.h"
 #include <vector>
@@ -53,6 +54,11 @@ class GameScene {
 	// 上下に動く邪魔な敵
 	KamataEngine::Model* modelEnemy_ = nullptr;
 	std::vector<Enemy*> enemies_;
+
+	// 左右に動く足場
+	KamataEngine::Model* modelMovingFloor_ = nullptr;
+	MovingFloor* movingFloor_ = nullptr;
+	static inline const float kFloorLandingTolerance = 0.3f; // 足場に乗ったと判定する許容誤差
 
 	enum class Phase {
 		kPlay,

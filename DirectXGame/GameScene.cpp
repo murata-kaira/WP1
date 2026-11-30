@@ -31,6 +31,10 @@ GameScene::~GameScene() {
 	enemies_.clear();
 	delete modelEnemy_;
 
+	// 左右に動く足場
+	delete movingFloor_;
+	delete modelMovingFloor_;
+
 	//チャージゲージ
 	delete chargeGaugeBackSprite_;
 	delete chargeGaugeFillSprite_;
@@ -121,6 +125,12 @@ void GameScene::Initialize() {
 		enemies_.push_back(enemy);
 	}
 
+	// 左右に動く足場を配置（大きな落とし穴を渡るための足場、既存のブロックモデルを流用）
+	modelMovingFloor_ = Model::CreateFromOBJ("block", true);
+	Vector3 movingFloorPosition = mapChipField_->GetMapChipPositionByIndex(28, 18);
+	movingFloor_ = new MovingFloor();
+	movingFloor_->Initialize(modelMovingFloor_, &camera_, movingFloorPosition);
+
 	// ファイルからテクスチャを読み込む
 	textureHandle_ = TextureManager::Load("sirusi.png");
 	sprite_ = Sprite::Create(textureHandle_, {playerPosition.x, playerPosition.y});
@@ -174,6 +184,10 @@ void GameScene::Update() {
 
 	for (Enemy* enemy : enemies_) {
 		enemy->Update();
+	}
+
+	if (movingFloor_) {
+		movingFloor_->Update();
 	}
 
 
@@ -286,6 +300,11 @@ void GameScene::Draw() {
 	}
 	///////////////////////////////////////
 
+	// 左右に動く足場の描画
+	if (movingFloor_) {
+		movingFloor_->Draw();
+	}
+
 
 	if (deathParticles_) {
 		deathParticles_->Draw();
@@ -383,6 +402,19 @@ void GameScene::CheckAllCollisions() {
 				player_->OnCollision(enemy);
 				enemy->OnCollision(player_);
 			}
+		}
+	}
+
+	// 左右に動く足場との当たり判定をチェック（上から乗ったら一緒に運ばれる）
+	if (phase_ == Phase::kPlay && movingFloor_) {
+		AABB floorAabb = movingFloor_->GetAABB();
+		Vector3 velocity = player_->GetVelocity();
+
+		bool xOverlap = aabb1.max.x > floorAabb.min.x && aabb1.min.x < floorAabb.max.x;
+		bool nearTop = aabb1.min.y <= floorAabb.max.y + kFloorLandingTolerance && aabb1.min.y >= floorAabb.max.y - kFloorLandingTolerance;
+
+		if (velocity.y <= 0.0f && xOverlap && nearTop) {
+			player_->LandOnMovingFloor(floorAabb.max.y, movingFloor_->GetDeltaX());
 		}
 	}
 

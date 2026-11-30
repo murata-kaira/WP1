@@ -63,6 +63,21 @@ void Player::OnCollision(const Enemy* enemy) {
 	isDead_ = true;
 }
 
+void Player::LandOnMovingFloor(float floorTopY, float floorDeltaX) {
+
+	// 足場の上面に乗せる
+	worldTransform_.translation_.y = floorTopY + kHeight / 2.0f;
+
+	// 足場の移動量分、プレイヤーも一緒に運ぶ
+	worldTransform_.translation_.x += floorDeltaX;
+
+	// 落下を止めて接地状態にする
+	if (velocity_.y < 0.0f) {
+		velocity_.y = 0.0f;
+	}
+	onGround_ = true;
+}
+
 Vector3 Player::GetWorldPosition() {
 
 	Vector3 worldPos;

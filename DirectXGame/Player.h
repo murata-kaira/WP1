@@ -28,6 +28,9 @@ public:
 
 	void OnCollision(const Enemy* enemy);
 
+	// 左右に動く足場に乗った時の処理（足場の上面Y座標とX方向の移動量を受け取る）
+	void LandOnMovingFloor(float floorTopY, float floorDeltaX);
+
 	 KamataEngine::Vector3 GetWorldPosition();
 
 
