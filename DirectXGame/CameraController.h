@@ -30,6 +30,10 @@ public:
 	void SetViewingGoal(bool viewingGoal);
 	bool IsViewingGoal() const { return isViewingGoal_; }
 
+	// 開始時のゴールズームイントロ演出
+	void StartIntro();
+	bool IsIntroFinished() const { return !introActive_; }
+
 private:
 	KamataEngine::WorldTransform worldTransform_;
 
@@ -57,4 +61,11 @@ private:
 	KamataEngine::Vector3 goalViewManualOffset_ = {}; // 手動移動分のオフセット
 	static inline const float kGoalViewInterpolationRate = 0.08f; // ゴール確認時のカメラ移動速度
 	static inline const float kGoalViewManualMoveSpeed = 0.3f;    // 手動移動の速度
+
+	// 開始時のゴールズームイントロ演出
+	bool introActive_ = false;
+	float introTimer_ = 0.0f;
+	KamataEngine::Vector3 introZoomOffset_ = {0, 0, -5.0f}; // イントロ開始時はゴールにズームアップ
+	static inline const float kIntroDuration = 150.0f;          // イントロの長さ（フレーム数、約2.5秒）
+	static inline const float kIntroInterpolationRate = 0.03f;  // イントロ中にゆっくり離れていく速度
 };

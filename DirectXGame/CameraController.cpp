@@ -14,7 +14,33 @@ void CameraController::SetViewingGoal(bool viewingGoal) {
 	isViewingGoal_ = viewingGoal;
 }
 
+void CameraController::StartIntro() {
+	introActive_ = true;
+	introTimer_ = 0.0f;
+	// イントロ開始時はゴールにズームアップした状態にする
+	camera_.translation_ = goalPosition_ + introZoomOffset_;
+	camera_.UpdateMatrix();
+}
+
 void CameraController::Update() {
+
+	if (introActive_) {
+		// イントロ中はゴールへのズームアップから、通常のプレイヤー追従位置までゆっくり離れていく
+		Vector3 followPosition = goalPosition_ + target0ffset_;
+		if (target_) {
+			followPosition = target_->GetWorldTransform().translation_ + target0ffset_;
+		}
+		camera_.translation_.x = Lerp(camera_.translation_.x, followPosition.x, kIntroInterpolationRate);
+		camera_.translation_.y = Lerp(camera_.translation_.y, followPosition.y, kIntroInterpolationRate);
+		camera_.translation_.z = Lerp(camera_.translation_.z, followPosition.z, kIntroInterpolationRate);
+		camera_.UpdateMatrix();
+
+		introTimer_ += 1.0f;
+		if (introTimer_ >= kIntroDuration) {
+			introActive_ = false;
+		}
+		return;
+	}
 
 	if (isViewingGoal_) {
 		// WASDキーでゴール確認中のカメラを手動で動かせるようにする

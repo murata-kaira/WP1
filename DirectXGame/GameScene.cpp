@@ -106,6 +106,9 @@ void GameScene::Initialize() {
 	// カメラコントローラーにゴール位置を伝える（ゴール確認用の視点移動で使用）
 	cameraController_->SetGoalPosition(goalPosition);
 
+	// 開始時にゴールへズームアップし、そこから徐々に離れていくイントロ演出を開始
+	cameraController_->StartIntro();
+
 	// 上下に動く邪魔な敵を配置
 	modelEnemy_ = Model::CreateFromOBJ("enemy", true);
 
@@ -413,7 +416,7 @@ void GameScene::ChangePhase() {
 		break;
 
 	case Phase::kFadeIn:
-		if (fade_->IsFinished()) {
+		if (fade_->IsFinished() && cameraController_->IsIntroFinished()) {
 			phase_ = Phase::kPlay;
 		}
 		break;
